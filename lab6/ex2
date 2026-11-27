@@ -1,0 +1,31 @@
+const compose = (...fns) => {
+    const handlers = []
+
+    const f = (x) => {
+        try {
+            let result = x;
+            for (let i = fns.length - 1; i >= 0; i--) {
+                result = fns[i](result);
+            }
+            return result;
+        } catch (e) {
+            for (const handler of handlers) {
+                handler(e);
+            }
+            return undefined;
+        }
+};
+
+f.on = (event, handler) => {
+    if (event === 'error') {
+        handlers.push(handler);
+    }
+};
+return f;
+};
+
+const bad = () => { throw new Error('Щось пішло не так'); };
+
+const f = compose(x => x + 1, bad);
+f.on('error', e => console.error('Error occurred:', e.message));
+console.log(f(5)); // Error occurred: Щось пішло не так
