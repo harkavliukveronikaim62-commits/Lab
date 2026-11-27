@@ -1,0 +1,34 @@
+const contract = (fn, ...types) => {
+    return (...args) => {
+        //Перевіряємо типи аргуиентів (усі крім останнього) 
+        for (let i = 0; i < args.length - 1; i++) {
+            const expected = types[i];
+            if (args[i].constructor !== expected) {
+                throw new TypeError(`Аргумент ${i + 1} має бути типу ${expected.name}`);
+            }
+        }
+
+        const result = fn(...args);
+
+        //Перевіряємо тип результату (останній тип)
+        const resultType = types[types.length - 1];
+        if (result.constructor !== resultType) {
+            throw new TypeError(`Результат має бути типу ${resultType.name}`);
+        }
+
+        return result;
+    };
+};
+
+const add = (a, b) => a + b;
+const addNumbers = contract(add, Number, Number, Number);
+const result1 = addNumbers(2, 3);
+console.dir(result1); // 5
+
+const concat = (s1, s2) => s1 + s2;
+const concatStrings = contract(concat, String, String, String);
+const result2 = concatStrings('Hello, ', 'World!');
+console.dir(result2); // 'Hello, World!'
+
+//Неправильний тип викличе помилку:
+// addNumbers(2, 'adc'); // TypeError: Аргумент 2 має бути типу Number
